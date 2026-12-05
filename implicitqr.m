@@ -11,50 +11,56 @@ function c = implicitqr(A)
         c = roots(charpoly(A));
         return
     end
-    if length(A) > 3
-        
-    end
-    
-    while true
+    if length(A) >= 3
         H = hess(A);
-        % construeer x
-        rho = H(end:end);
-        x_bar = [A(1, 1) - rho; 
-             A(2, 1)];
-        x_bar = x_bar / norm(x);
-
-        % construeer Q'
-        e_1(1) = [1, 0];
-        v = x_bar + sign(x_bar(1)) * e_1;
-        F = eye(l+1) - 2* (v*v') / norm(v);
-        Q1 = [F                       , zeros( l + 1, n - (l+1) );
-             zeros( n - (l+1), l + 1 ), eye(n - (l + 1))];
-        H = Q1' * H * Q1;
+        while true
+            % construeer x
+            rho = H(end,end);
+            x_bar = [H(1, 1) - rho; 
+                 H(2, 1)];
+            x_bar = x_bar / norm(x_bar);
     
-        % terugbrengen in Hessenbergvorm
-        for i=2:m
-            for j = i-1:m % buit bestaande bijna-Hessenbergstructuur uit
-                r_prev = H(i, j);
-                r_curr = H(i+j, j);
+            % construeer Q'
+            e_1 = [1; 0];
+            v = x_bar + sign(x_bar(1)) * e_1;
+            F = eye(l+1) - 2* (v*v') / (v'*v);
+            Q1 = [F                       , zeros( l + 1, n - (l+1) );
+                 zeros( n - (l+1), l + 1 ), eye(n - (l + 1))];
+            H = Q1' * H * Q1;
+    
+            % terugbrengen in Hessenbergvorm
+            for d = 3:n 
+                % pas Q' toe langs links
+                r_prev = H(d-1, d-2);
+                r_curr = H(d, d-2);
                 normalisatie_factor = sqrt(r_prev^2 + r_curr^2);
-                c = r_prev / normalisatie_factor; 
+                co = r_prev / normalisatie_factor; 
                 s = r_curr / normalisatie_factor;
-                H(i, j) = normalisatie_factor;
-                H(i+1, j) = 0;
-                for k=j+1:n
-                    % update overige matrixelementen
-                    H([i, i+1], k) = [c', s'; -s, c]*H([i, i+1], k);
+                H(d-1, d-2) = normalisatie_factor;
+                H(d, d-2) = 0;
+                for k=d-1:n
+                    % update overige matrixelementen voor Q' langs links
+                    transf = [co', s'; -s, co];
+                    H([d-1, d], k) = transf*H([d-1, d], k);
                 end
+                for m = min(d+1, n):-1:1
+                    % update voor Q langs rechts
+                    transf = [co', s'; -s, co];
+                    H(m, [d-1, d]) = H(m, [d-1, d])*transf';
+                end  
+            end
+               % update voor Q langs rechts
+              
+            const = input('H:')
+            disp(H)
+            % test of we kunnen afsplitsen
+            if (min(abs(diag(H, -1))) < 1e-12)
+                [~, index] =  min(abs(diag(H, -1)));
+                c(1:index) = implicitqr(H(1:index, 1:index));
+                c(index+1:n) = implicitqr(H(index+1:n, index+1:n));
+                break;
             end
         end
-        % test of we kunnen afsplitsen
-        if (min( diag(H, -1)) < - 1e-12)
-            [~, index] =  min( diag(H, -1));
-            c(1:index) = implicitqr(H(1:i, 1:index));
-            c(index:end) = implicitqr(H(i+1:end, i+1:end));
-            break;
-        end
-        % splits af 
     end
 
 end
