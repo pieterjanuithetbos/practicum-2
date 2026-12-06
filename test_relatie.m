@@ -44,31 +44,42 @@ for t = 1:N
 end
 fprintf('Test 3: maximale relatieve fout Ritz-waarden vs eig(A): %.2e\n', maxfout);
 
-%% Test 4: convergentie van de eigenwaarden 1, 50 en 100 voor A = diag(1,...,100)
-m4    = 100;
-kmax4 = 60;                               % kmax4 < m4 vermijdt de breakdown bij k = m4
+%% Test 4: relatieve fout op de eigenwaarden 1, 15 en 30 voor A = diag(1,...,30)
+m4    = 30;
+kmax4 = 30;
 A     = diag(1:m4);
 
 % Eén run: de Ritz-waarden voor elke k zijn de eigenwaarden van H(1:k,1:k)
-[~, ~, H] = arnoldi_test(A, kmax4);
+[~, Q, H] = arnoldi_test(A, kmax4);
 
-foutmax = zeros(1, kmax4);
-foutmin = zeros(1, kmax4);
-foutmid = zeros(1, kmax4);
+lam = [30 1 15];                          % grootste, kleinste en middelste eigenwaarde
+fout = zeros(3, kmax4);                   % relatieve fout per eigenwaarde
+orth = zeros(1, kmax4);
 for k = 1:kmax4
     e = eig(H(1:k,1:k));
-    foutmax(k) = min(abs(e - 100));       % grootste eigenwaarde (100)
-    foutmin(k) = min(abs(e - 1));         % kleinste eigenwaarde (1)
-    foutmid(k) = min(abs(e - 50));        % eigenwaarde in het midden (50)
+    for i = 1:3
+        fout(i,k) = min(abs(e - lam(i))) / abs(lam(i));   % relatieve fout
+    end
+
+    Qk = Q(:,1:k);                        % enkel de eerste k kolommen (Q_k)
+    orth(k) = norm(Qk'*Qk - eye(k), 2);   % verlies aan orthogonaliteit
 end
 
+% Figuur 1: relatieve fout op de Ritz-waarden
 figure;
-semilogy(1:kmax4, foutmax, 'o-', 1:kmax4, foutmin, 'x-', 1:kmax4, foutmid, 's-', ...
+semilogy(1:kmax4, fout(1,:), 'o-', 1:kmax4, fout(2,:), 'x-', 1:kmax4, fout(3,:), 's-', ...
          'LineWidth', 1.5, 'MarkerSize', 8);
 grid on;
-ax = gca;
-ax.FontSize = 16;                         % getallen op de assen
+ax = gca; ax.FontSize = 16;
 xlabel('k', 'FontSize', 18);
-ylabel('absolute fout Ritz-waarde', 'FontSize', 18);
-legend('grootste eigenwaarde (100)', 'kleinste eigenwaarde (1)', ...
-       'middelste eigenwaarde (50)', 'FontSize', 16, 'Location', 'southwest');
+ylabel('relatieve fout Ritz-waarde', 'FontSize', 18);
+legend('grootste eigenwaarde (30)', 'kleinste eigenwaarde (1)', ...
+       'middelste eigenwaarde (15)', 'FontSize', 12, 'Location', 'southwest');
+
+% Figuur 2: verlies aan orthogonaliteit
+figure;
+semilogy(1:kmax4, orth, 'o-', 'LineWidth', 1.5, 'MarkerSize', 8);
+grid on;
+ax = gca; ax.FontSize = 16;
+xlabel('k', 'FontSize', 18);
+ylabel('$\|Q_k^*Q_k - I\|_2$', 'Interpreter', 'latex', 'FontSize', 18);

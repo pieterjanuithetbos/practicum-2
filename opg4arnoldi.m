@@ -1,3 +1,4 @@
+%Identiek aan arnoldi.m, maar je kan ook startvector meegeven
 function e = opg4arnoldi(A, it, b)
     % A: vierkante matrix in R^{m x m}, it: aantal iteraties
     % b: optionele startvector (standaard willekeurig)
