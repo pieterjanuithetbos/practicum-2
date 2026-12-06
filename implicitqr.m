@@ -51,18 +51,16 @@ function c = implicitqr(A)
             end
                % update voor Q langs rechts
               
-            const = input('continue? (Enter)');
-            disp(H)
+            % const = input('continue? (press Enter)');
+            % disp(H)
             disp(min(abs(diag(H, -1))))
             % test of we kunnen afsplitsen
             if (min(abs(diag(H, -1))) < 1e-12)
                 [~, index] =  min(abs(diag(H, -1)));
-                disp('split')
                 c(1:index) = implicitqr(H(1:index, 1:index));
                 c(index+1:n) = implicitqr(H(index+1:n, index+1:n));
                 break;
             end
         end
     end
-
 end
