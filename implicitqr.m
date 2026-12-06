@@ -1,7 +1,8 @@
 function c = implicitqr(A)
     n = length(A);
+    c = zeros(n, 1); % prealloceer een kolom
     l = 1;
-    if isequal(n, 1)
+    if n == 1
         % eigenwaarde is enige matrixelement
         c = A(1, 1);
         return
@@ -11,8 +12,8 @@ function c = implicitqr(A)
         c = roots(charpoly(A));
         return
     end
+    H = hess(A);
     if length(A) >= 3
-        H = hess(A);
         while true
             % construeer x
             rho = H(end,end);
@@ -22,7 +23,11 @@ function c = implicitqr(A)
     
             % construeer Q'
             e_1 = [1; 0];
-            v = x_bar + sign(x_bar(1)) * e_1;
+            sg = sign(x_bar(1));
+            if sg == 0 % als a = 0, is sign(a) = 0
+                sg = 1; 
+            end
+            v = x_bar + sg * e_1;
             F = eye(l+1) - 2* (v*v') / (v'*v);
             Q1 = [F                       , zeros( l + 1, n - (l+1) );
                  zeros( n - (l+1), l + 1 ), eye(n - (l + 1))];
@@ -50,10 +55,7 @@ function c = implicitqr(A)
                 end  
             end
                % update voor Q langs rechts
-              
-            % const = input('continue? (press Enter)');
-            % disp(H)
-            disp(min(abs(diag(H, -1))))
+
             % test of we kunnen afsplitsen
             if (min(abs(diag(H, -1))) < 1e-12)
                 [~, index] =  min(abs(diag(H, -1)));
