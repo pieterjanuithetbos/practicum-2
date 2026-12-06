@@ -116,6 +116,7 @@ De tekst en figuren zijn **ongewijzigd**. Het geval b = e₁ blijft volledig cor
 De Ritz-waarden liggen op een ring binnen de eenheidscirkel en benaderen geen individuele eigenwaarde. De eigenwaarden liggen 2π/1000 ≈ 0.006 uit elkaar, en de ring zit er 0.01–0.15 naast. Antwoord dus: "een willekeurige b geeft wel de vorm van het spectrum, maar ook geen geconvergeerde eigenwaarden". //Aangepast
 Benoem ook de ene Ritz-waarde die telkens binnenin blijft; die zie je in Figuur 5 bij 0.
 
+//TODO
 **2. Maak de verklaring kwantitatief.** Met deze b is de relatieve autocorrelatie max_s |bᵀAˢb| / ‖b‖² = 0.072, van orde 1/√m. De optimale veelterm wijkt dus maar met δ ≈ 0.07 af van z^k. Een k-voudig nulpunt verschuift onder zo'n verstoring over ≈ δ^{1/k}:
 
 | k | δ^{1/k} | gemeten mediaan |
@@ -129,6 +130,7 @@ Dat verklaart waarom de ring binnen de cirkel ligt en maar langzaam naar buiten 
 **3. Spanning met Opgave 2.** e₁ heeft in elke eigenrichting (de Fourier-vectoren) een even grote component: alle c_i ≠ 0. Toch faalt Arnoldi. De oorzaak is niet een ontbrekende component, maar het perfect uniforme gewicht samen met de symmetrie, waardoor z^k optimaal is. Zeg dat expliciet. Het nuanceert je startvector-alinea in Opgave 2.
 
 **4. (Optioneel) Gevoeligheid.** H_k is nilpotent en extreem slecht geconditioneerd. De nullen voor b = e₁ zijn alleen exact omdat alle rekenwerk exact is (alleen 0 en 1). Een verstoring ε verplaatst ze naar een cirkel met straal ≈ ε^{1/k}. Dat is hetzelfde mechanisme als in punt 2.
+//TODO
 
 ### Figuren en code
 - **Figuur 5:** door `axis equal` in een 1×3-subplot worden de panelen smal, met y van −2.5 tot 2.5 en x afgesneden op ±1. Voeg `axis([-1.2 1.2 -1.2 1.2]); axis square;` toe (`opgave4.m:40`). Er is ook geen legende; voeg die minstens in het eerste paneel toe. //Aangepast
